@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.py[cod]
+App_Data/
+*.db
+*.db-*

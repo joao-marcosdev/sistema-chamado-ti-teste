@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Plantão TI · Central de chamados</title>
+  <link rel="stylesheet" href="/estilo.css"><script defer src="/app.js"></script><script defer src="/painel.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#painel" aria-label="HelpDesk — painel de suporte"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>HelpDesk</a>
+    <button id="menu" class="iconbtn" aria-label="Alternar menu" aria-controls="lateral"><i data-icon="menu"></i></button>
+    <form id="pesquisa" role="search"><i data-icon="search"></i><input id="busca" type="search" placeholder="Buscar chamado" aria-label="Buscar chamado por número, título ou solicitante"></form>
+    <button id="novo" class="primary"><i data-icon="plus"></i> Novo chamado</button>
+    <span class="avatar" aria-label="Equipe de TI">TI</span>
+  </header>
+  <aside id="lateral"><nav aria-label="Menu principal">
+    <a href="#painel"><i data-icon="chart"></i>Painel de suporte</a>
+    <a href="#relatorios"><i data-icon="bars"></i>Relatórios</a>
+    <a href="#solicitantes"><i data-icon="users"></i>Clientes</a>
+    <a href="#tecnicos"><i data-icon="headset"></i>Técnicos</a>
+    <a href="#historico-geral"><i data-icon="clock"></i>Histórico de atendimentos</a>
+    <a href="#ajuda"><i data-icon="help"></i>Guia rápido</a>
+    <a href="#chamados"><i data-icon="ticket"></i>Chamados<span class="arrow">›</span></a>
+    <a href="#em-atendimento"><i data-icon="clock"></i>Em atendimento</a>
+    <a href="#prioridade-alta"><i data-icon="alert"></i>Prioridade alta</a>
+    <a href="#resolvidos"><i data-icon="check"></i>Resolvidos</a>
+  </nav></aside>
+  <main><h1 class="sr" id="pagina-titulo">Painel de suporte</h1>
+    <section id="dashboard" aria-label="Painel de suporte">
+      <div class="topgrid">
+        <div class="column leftcol">
+          <article class="card bars-card"><div class="cardhead"><h2>Chamados</h2><span id="fonte"></span></div><div id="barras" class="plot"></div></article>
+          <div class="progress-grid">
+            <article class="card compact"><h2>Chamados de hoje</h2><div class="readout"><span>Resolvidos</span><b id="hoje">—</b></div><progress id="progresso-hoje" max="100" value="0" aria-label="Percentual resolvido dos chamados abertos hoje"></progress></article>
+            <article class="card compact"><h2>Atribuição da fila</h2><div class="readout"><span>Com técnico</span><b id="atribuidos">—</b></div><progress id="progresso-fila" max="100" value="0" aria-label="Percentual de chamados ativos com técnico"></progress></article>
+          </div>
+        </div>
+        <div class="column rightcol">
+          <div id="indicadores" class="kpis" aria-label="Indicadores de chamados"></div>
+          <article class="card line-card"><div class="cardhead"><h2>Tempo médio de resposta</h2><small>7 dias · min</small></div><div id="linha" class="plot"></div></article>
+        </div>
+      </div>
+      <div class="pies">
+        <article class="card"><h2>Atendimentos</h2><div id="pizza-atendimentos"></div></article>
+        <article class="card"><h2>Chamados por situação</h2><div id="pizza-situacao"></div></article>
+        <article class="card"><h2>Chamados por prioridade</h2><div id="pizza-prioridade"></div></article>
+      </div>
+    </section>
+    <section id="sec-fila" class="card view" hidden><div class="cardhead"><h2 id="titulo-fila">Fila de chamados</h2><button id="atualizar">Atualizar fila</button></div>
+      <div class="filters"><label>Status<select id="f-status"><option value="">Todos</option><option>Aberto</option><option>Em atendimento</option><option>Resolvido</option></select></label>
+      <label>Prioridade<select id="f-prioridade"><option value="">Todas</option><option>Baixa</option><option>Média</option><option>Alta</option></select></label></div>
+      <div id="fila"></div>
+    </section>
+    <section id="sec-lista" class="card view" hidden><h2 id="titulo-lista"></h2>
+      <form id="cadastro" hidden><label>Nome<input name="nome" required minlength="2" maxlength="80"></label>
+        <button class="primary">Cadastrar</button><p class="erro" role="alert"></p></form><div id="lista-dados"></div></section>
+    <section id="sec-ajuda" class="card view" hidden><h2>Guia rápido</h2><ol class="guide">
+      <li><b>Abra um chamado.</b> Clique em Novo chamado, descreva o problema e escolha a prioridade.</li>
+      <li><b>Registre o atendimento.</b> Abra o protocolo na fila, informe o técnico e salve a primeira nota.</li>
+      <li><b>Documente a solução.</b> Selecione Resolvido e descreva como o problema foi corrigido. Preencha o relatório de conclusão. Depois, o cliente pode avaliar o atendimento ou reabrir o protocolo informando o motivo.</li>
+    </ol></section>
+    <p id="aviso" role="status"></p>
+  </main>
+  <dialog id="criacao" aria-labelledby="titulo-criacao"><div class="dialogtop"><h2 id="titulo-criacao">Novo chamado</h2><button type="button" class="fechar">Fechar</button></div>
+    <form id="form-novo">
+      <label>Título<input name="titulo" required minlength="3" maxlength="100" placeholder="Ex.: Computador da recepção sem internet"></label>
+      <label>Cliente<input list="clientes-ativos" name="solicitante" required minlength="2" maxlength="80"></label>
+      <label>Prioridade<select name="prioridade"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></label>
+      <label>Descrição<textarea name="descricao" required minlength="5" maxlength="2000" rows="4"></textarea></label>
+      <p class="erro" role="alert"></p><button class="primary">Abrir chamado</button>
+    </form>
+  </dialog>
+  <dialog id="detalhes" aria-labelledby="titulo-detalhes"><div class="dialogtop"><b id="protocolo"></b><button type="button" class="fechar">Fechar</button></div>
+    <h2 id="titulo-detalhes"></h2><p id="resumo"></p><p id="descricao"></p>
+    <h3>Histórico</h3><ol id="historico"></ol>
+    <section id="conclusoes"></section>
+    <form id="form-atender"><h3>Registrar atendimento</h3>
+      <label>Técnico responsável<input list="tecnicos-ativos" name="tecnico" required minlength="2" maxlength="80"></label>
+      <div class="dupla"><label>Status<select name="status"><option>Em atendimento</option><option>Resolvido</option></select></label>
+      <label>Prioridade<select name="prioridade"><option>Baixa</option><option>Média</option><option>Alta</option></select></label></div>
+      <label>Nota de atendimento<textarea name="nota" maxlength="1000" rows="3"></textarea></label>
+      <label id="campo-relatorio" hidden>Relatório de conclusão<textarea name="relatorio" maxlength="4000" rows="5" placeholder="Descreva o diagnóstico, o que foi feito e como verificou a solução."></textarea></label>
+      <p class="erro" role="alert"></p><button class="primary">Salvar atendimento</button>
+    </form>
+    <form id="avaliar" hidden><h3>Avaliar atendimento</h3>
+      <label>Avaliação do cliente<select name="estrelas" required><option value="">Escolha uma nota</option>
+        <option value="1">1 estrela</option><option value="2">2 estrelas</option><option value="3">3 estrelas</option><option value="4">4 estrelas</option><option value="5">5 estrelas</option></select></label>
+      <label>Comentário (opcional)<textarea name="comentario" maxlength="1000"></textarea></label>
+      <p class="erro" role="alert"></p><button class="primary">Enviar avaliação</button></form>
+    <form id="reabrir" hidden><h3>Reabrir chamado</h3><label>Motivo da reabertura<textarea name="motivo" required maxlength="1000"></textarea></label>
+      <p class="erro" role="alert"></p><button class="primary">Reabrir chamado</button></form>
+  </dialog>
+  <datalist id="clientes-ativos"></datalist><datalist id="tecnicos-ativos"></datalist>
+</body></html>
